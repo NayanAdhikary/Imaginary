@@ -56,6 +56,19 @@ class Photo(db.Model):
             return json.loads(self.validation_results)
         return {}
 
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'user_id': self.user_id,
+            'photo_type': self.photo_type,
+            'file_path': self.file_path,
+            'custom_filename': self.custom_filename,
+            'file_size': self.file_size,
+            'is_valid': self.is_valid,
+            'validation_results': self.get_validation_results(),
+            'uploaded_at': self.uploaded_at.isoformat()
+        }
+
 class AdminUser(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     username = db.Column(db.String(50), unique=True, nullable=False)
@@ -75,7 +88,7 @@ class AdminUser(db.Model):
 
 class ExamplePhoto(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    category = db.Column(db.String(50), nullable=False) # e.g. 'boy', 'girl'
+    category = db.Column(db.String(50), nullable=False) # e.g. 'Male', 'Female'
     file_path = db.Column(db.String(500), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
 

@@ -10,6 +10,7 @@ from datetime import datetime, timedelta
 import jwt
 from functools import wraps
 from werkzeug.security import check_password_hash, generate_password_hash
+import fitz  # PyMuPDF
 
 api = Blueprint('api', __name__)
 image_processor = ImageProcessor()
@@ -70,7 +71,7 @@ def get_example_photo_file(photo_id):
 @api.route('/register', methods=['POST'])
 def register_user():
     try:
-        data = request.get_json()
+        data = request.get_json(force=True, silent=True) or {}
         
         # Validate required fields
         required_fields = ['name', 'email', 'mobile_no', 'dob', 'android_version']
@@ -122,7 +123,7 @@ def register_user():
 @api.route('/login', methods=['POST'])
 def login_user():
     try:
-        data = request.get_json()
+        data = request.get_json(force=True, silent=True) or {}
         
         required_fields = ['name', 'mobile_no', 'dob']
         if not all(field in data for field in required_fields):
@@ -178,9 +179,29 @@ def update_user_profile(user_id):
 def get_photo_file(photo_id):
     try:
         photo = Photo.query.get(photo_id)
-        if not photo or not os.path.exists(photo.file_path):
+        if not photo:
             return jsonify({'error': 'Photo not found'}), 404
-        return send_file(os.path.abspath(photo.file_path))
+        
+        file_path = photo.file_path
+        if not os.path.exists(file_path):
+            norm = file_path.replace('\\', '/')
+            candidates = [
+                os.path.join(current_app.root_path, file_path),
+                os.path.join(current_app.root_path, norm),
+                os.path.join(current_app.root_path, '..', file_path),
+                os.path.join(current_app.root_path, 'uploads', os.path.basename(file_path)),
+                os.path.join(current_app.root_path, 'uploads', 'old_photos', os.path.basename(file_path)),
+                os.path.join(current_app.root_path, 'uploads', 'present_photos', os.path.basename(file_path))
+            ]
+            for cand in candidates:
+                if os.path.exists(cand):
+                    file_path = cand
+                    break
+
+        if not os.path.exists(file_path):
+            return jsonify({'error': f'Photo file not found on disk: {photo.file_path}'}), 404
+
+        return send_file(os.path.abspath(file_path))
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
@@ -232,7 +253,7 @@ def replace_photo(photo_id):
             existing_paths = [p.file_path for p in other_photos]
             validation = image_processor.validate_present_photo(new_filepath, existing_paths)
         else:
-            # Post Variation A (optional, no validation)
+            # Post VariationA (optional, no validation)
             validation = {'is_valid': True, 'rejection_reasons': []}
 
         # Update the DB record
@@ -537,7 +558,7 @@ def upload_post_a_photos():
         db.session.commit()
         
         return jsonify({
-            'message': f'{len(uploaded_photos)} post variation A photo(s) uploaded',
+            'message': f'{len(uploaded_photos)} post VariationA photo(s) uploaded',
             'uploaded_count': len(uploaded_photos),
             'photos': uploaded_photos
         }), 200
@@ -600,7 +621,7 @@ def upload_post_b_photos():
         db.session.commit()
         
         return jsonify({
-            'message': f'{len(uploaded_photos)} post variation B photo(s) uploaded',
+            'message': f'{len(uploaded_photos)} post VariationB photo(s) uploaded',
             'uploaded_count': len(uploaded_photos),
             'photos': uploaded_photos
         }), 200
@@ -645,6 +666,7 @@ def get_user_status(user_id):
                     {
                         'id': photo.id,
                         'url': f'/photos/{photo.id}/file',
+                        'custom_filename': photo.custom_filename,
                         'is_valid': photo.is_valid,
                         'validation_results': photo.get_validation_results(),
                         'uploaded_at': photo.uploaded_at.isoformat()
@@ -661,6 +683,7 @@ def get_user_status(user_id):
                     {
                         'id': photo.id,
                         'url': f'/photos/{photo.id}/file',
+                        'custom_filename': photo.custom_filename,
                         'is_valid': photo.is_valid,
                         'validation_results': photo.get_validation_results(),
                         'uploaded_at': photo.uploaded_at.isoformat()
@@ -673,6 +696,7 @@ def get_user_status(user_id):
                     {
                         'id': photo.id,
                         'url': f'/photos/{photo.id}/file',
+                        'custom_filename': photo.custom_filename,
                         'is_valid': photo.is_valid,
                         'validation_results': photo.get_validation_results(),
                         'uploaded_at': photo.uploaded_at.isoformat()
@@ -685,6 +709,7 @@ def get_user_status(user_id):
                     {
                         'id': photo.id,
                         'url': f'/photos/{photo.id}/file',
+                        'custom_filename': photo.custom_filename,
                         'is_valid': photo.is_valid,
                         'validation_results': photo.get_validation_results(),
                         'uploaded_at': photo.uploaded_at.isoformat()
@@ -807,6 +832,60 @@ def admin_rename_photo(current_admin, photo_id):
         db.session.rollback()
         return jsonify({'error': str(e)}), 500
 
+@api.route('/admin/user/<int:user_id>/consent-form', methods=['GET'])
+@admin_required
+def download_consent_form(current_admin, user_id):
+    if not current_admin.is_master:
+        return jsonify({'error': 'Unauthorized. Master admin required.'}), 403
+        
+    try:
+        user = User.query.get(user_id)
+        if not user:
+            return jsonify({'error': 'User not found'}), 404
+            
+        raw_pdf_path = os.path.join(current_app.config['UPLOAD_FOLDER'], 'raw_pdf', 'Image Sourcing Concent form (1).pdf')
+        if not os.path.exists(raw_pdf_path):
+            return jsonify({'error': 'Consent form template not found on server.'}), 404
+            
+        doc = fitz.open(raw_pdf_path)
+        last_page = doc[-1]
+        
+        # Search for "Participant Signature" or similar text
+        text_instances = last_page.search_for("Participant  Signature :")
+        if not text_instances:
+            text_instances = last_page.search_for("Participant Signature :")
+        if not text_instances:
+            text_instances = last_page.search_for("Participant Signature:")
+            
+        if text_instances:
+            # We found the text. Let's insert the name just to the right of it.
+            # text_instances returns a list of Rect objects.
+            rect = text_instances[0]
+            # rect coordinates are: x0, y0, x1, y1
+            # We want to insert the name to the right of the signature text.
+            x_insert = rect.x1 + 10
+            y_insert = rect.y1 - 2 # slightly adjust to align nicely
+            
+            # insert_text signature: insert_text(point, text, fontsize, fontname, color)
+            last_page.insert_text(fitz.Point(x_insert, y_insert), user.name, fontsize=12, color=(0, 0, 0))
+        else:
+            # Fallback if text not found: insert at the bottom somewhere
+            last_page.insert_text(fitz.Point(100, 750), f"Participant Name: {user.name}", fontsize=12, color=(0, 0, 0))
+            
+        pdf_bytes = doc.write()
+        doc.close()
+        
+        memory_file = io.BytesIO(pdf_bytes)
+        
+        return send_file(
+            memory_file,
+            mimetype='application/pdf',
+            as_attachment=True,
+            download_name=f"consent_form_{user.name.replace(' ', '_')}.pdf"
+        )
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
 @api.route('/admin/user/<int:user_id>/export', methods=['GET'])
 @admin_required
 def export_user_data(current_admin, user_id):
@@ -845,6 +924,32 @@ def export_user_data(current_admin, user_id):
                 "historic_capture_dates": historic_capture_dates
             }
             zf.writestr('metadata.json', json.dumps(export_data, indent=2))
+            
+            # Generate and add the consent form if user is approved
+            raw_pdf_path = os.path.join(current_app.config['UPLOAD_FOLDER'], 'raw_pdf', 'Image Sourcing Concent form (1).pdf')
+            if os.path.exists(raw_pdf_path) and user.is_approved:
+                try:
+                    doc = fitz.open(raw_pdf_path)
+                    last_page = doc[-1]
+                    text_instances = last_page.search_for("Participant  Signature :")
+                    if not text_instances:
+                        text_instances = last_page.search_for("Participant Signature :")
+                    if not text_instances:
+                        text_instances = last_page.search_for("Participant Signature:")
+                        
+                    if text_instances:
+                        rect = text_instances[0]
+                        x_insert = rect.x1 + 10
+                        y_insert = rect.y1 - 2
+                        last_page.insert_text(fitz.Point(x_insert, y_insert), user.name, fontsize=12, color=(0, 0, 0))
+                    else:
+                        last_page.insert_text(fitz.Point(100, 750), f"Participant Name: {user.name}", fontsize=12, color=(0, 0, 0))
+                        
+                    pdf_bytes = doc.write()
+                    doc.close()
+                    zf.writestr(f"consent_form_{user.name.replace(' ', '_')}.pdf", pdf_bytes)
+                except Exception:
+                    pass
 
         memory_file.seek(0)
         zip_filename = f"user_{user_id}_data.zip"

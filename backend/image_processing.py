@@ -243,6 +243,26 @@ class ImageProcessor:
 
         return results
 
+    def _classify_post_a(self, pitch, yaw):
+        if pitch > 15 and abs(yaw) < 15:
+            return 'UP'
+        elif pitch < -15 and abs(yaw) < 15:
+            return 'DOWN'
+        elif yaw > 15 and abs(pitch) < 15:
+            return 'LEFT'
+        elif yaw < -15 and abs(pitch) < 15:
+            return 'RIGHT'
+        else:
+            if abs(pitch) > abs(yaw):
+                return 'UP' if pitch > 0 else 'DOWN'
+            else:
+                return 'LEFT' if yaw > 0 else 'RIGHT'
+
+    def _classify_post_b(self, pitch, yaw):
+        p_dir = 'UP' if pitch >= 0 else 'DOWN'
+        y_dir = 'LEFT' if yaw >= 0 else 'RIGHT'
+        return f"{p_dir}-{y_dir}"
+
     def validate_post_a_photo(self, image_path):
         results = {
             'is_valid': True,
@@ -266,6 +286,7 @@ class ImageProcessor:
             pitch, yaw, _ = head_pose
             results['pitch'] = round(pitch, 1)
             results['yaw'] = round(yaw, 1)
+            results['detected_pose'] = self._classify_post_a(pitch, yaw)
             
         if not results['exif_date']:
             results['rejection_reasons'].append("Missing actual Date (EXIF DateTimeOriginal) on the device")
@@ -296,6 +317,7 @@ class ImageProcessor:
             pitch, yaw, _ = head_pose
             results['pitch'] = round(pitch, 1)
             results['yaw'] = round(yaw, 1)
+            results['detected_pose'] = self._classify_post_b(pitch, yaw)
 
         if not results['exif_date']:
             results['rejection_reasons'].append("Missing actual Date (EXIF DateTimeOriginal) on the device")

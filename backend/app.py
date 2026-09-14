@@ -19,10 +19,24 @@ from routes import api
 from werkzeug.security import generate_password_hash
 from config import Config
 
+import os
+from flask import Flask, jsonify, send_from_directory
+
 def create_app():
-    app = Flask(__name__)
+    # Configure Flask to serve the React app build folder
+    frontend_folder = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'photo-verification-frontend', 'build')
+    app = Flask(__name__, static_folder=frontend_folder, static_url_path='/')
     app.json = NumpyJSONProvider(app)
     app.config.from_object(Config)
+    
+    # Serve React App
+    @app.route('/', defaults={'path': ''})
+    @app.route('/<path:path>')
+    def serve(path):
+        if path != "" and os.path.exists(os.path.join(app.static_folder, path)):
+            return send_from_directory(app.static_folder, path)
+        else:
+            return send_from_directory(app.static_folder, 'index.html')
     
     # Initialize extensions
     db.init_app(app)
@@ -36,21 +50,22 @@ def create_app():
     def request_entity_too_large(error):
         return jsonify({'error': 'Uploaded files are too large. Total request exceeds the 128MB limit.'}), 413
 
-    # Create tables and seed data
-    with app.app_context():
-        db.create_all()
-        
-        # Seed master admin if not exists
-        master_admin = AdminUser.query.filter_by(username='master_admin').first()
-        if not master_admin:
-            hashed_pw = generate_password_hash('master123')
-            new_master = AdminUser(username='master_admin', name='Master Admin', password_hash=hashed_pw, is_master=True)
-            db.session.add(new_master)
-            db.session.commit()
-            print("Master admin seeded: username='master_admin', password='master123'")
-    
     return app
 
+app = create_app()
+
+# Create tables and seed data
+with app.app_context():
+    db.create_all()
+    
+    # Seed master admin if not exists
+    master_admin = AdminUser.query.filter_by(username='master_admin').first()
+    if not master_admin:
+        hashed_pw = generate_password_hash('master123')
+        new_master = AdminUser(username='master_admin', name='Master Admin', password_hash=hashed_pw, is_master=True)
+        db.session.add(new_master)
+        db.session.commit()
+        print("Master admin seeded: username='master_admin', password='master123'")
+
 if __name__ == '__main__':
-    app = create_app()
     app.run(debug=True, host='0.0.0.0', port=5000)
