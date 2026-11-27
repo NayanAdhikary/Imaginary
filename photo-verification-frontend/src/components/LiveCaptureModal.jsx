@@ -87,9 +87,13 @@ export default function LiveCaptureModal({
         });
       }
 
-      // If completing a selfie and more selfies remain, activate 60s cooldown
-      const isSelfie = (stage === 'Present_Neutral' || stage === 'present');
-      if (isSelfie && (currentCount + 1) < maxCount) {
+      // If completing a selfie or pose variation and more photos remain, activate 60s cooldown
+      const isLiveStage = (
+        stage === 'Present_Neutral' || stage === 'present' ||
+        stage === 'Pose_Variation_A' || stage === 'post_a' ||
+        stage === 'Pose_Variation_B' || stage === 'post_b'
+      );
+      if (isLiveStage && (currentCount + 1) < maxCount) {
         setCooldownSeconds(60);
       }
     } catch (err) {
@@ -423,7 +427,7 @@ export default function LiveCaptureModal({
               </div>
 
               <h3 style={{ color: '#f8fafc', fontSize: '1.25rem', fontWeight: 800, margin: '0 0 0.5rem 0' }}>
-                Selfie #{currentCount} Captured!
+                {isSelfieStage ? `Selfie #${currentCount} Captured!` : `Pose #${poseNumber} Captured!`}
               </h3>
 
               <p style={{ color: '#fcd34d', fontSize: '0.95rem', fontWeight: 700, margin: '0 0 0.5rem 0', maxWidth: '380px' }}>

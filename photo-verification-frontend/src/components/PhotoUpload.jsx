@@ -642,10 +642,15 @@ const PhotoUpload = ({ embeddedUserName = null }) => {
   }, [examplePhotos]);
 
   const handleTaskCapture = useCallback((task, photoId = null) => {
+    const isAdminUser = Boolean(sessionStorage.getItem('adminToken'));
+    if (!photoId && !isAdminUser && selfieCooldownSeconds > 0) {
+      toast.info(`Please wait ${selfieCooldownSeconds}s before capturing the next photo.`);
+      return;
+    }
     setReplacingPhotoId(photoId);
     setActiveTaskForCamera(task);
     setShowCamera(true);
-  }, []);
+  }, [selfieCooldownSeconds]);
 
   const handleTaskUpload = useCallback(async (file, task) => {
     if (!file) return;
@@ -658,9 +663,15 @@ const PhotoUpload = ({ embeddedUserName = null }) => {
       setActiveSelfieIndex(prev => Math.min(5, prev + 1));
     } else if (task.stage === 'Pose_Variation_A') {
       await uploadPostAPhotos([file]);
+      if (!isAdminUser) {
+        setSelfieCooldownSeconds(60);
+      }
       setActivePoseAIndex(prev => Math.min(3, prev + 1));
     } else if (task.stage === 'Pose_Variation_B') {
       await uploadPostBPhotos([file]);
+      if (!isAdminUser) {
+        setSelfieCooldownSeconds(60);
+      }
       setActivePoseBIndex(prev => Math.min(3, prev + 1));
     }
   }, [uploadPresentPhotos, uploadPostAPhotos, uploadPostBPhotos]);
@@ -1280,10 +1291,11 @@ const PhotoUpload = ({ embeddedUserName = null }) => {
                       <button
                         type="button"
                         onClick={() => handleTaskCapture(st)}
+                        disabled={!isAdminUser && selfieCooldownSeconds > 0}
                         className="btn-selfie-capture"
-                        style={{ width: '100%', padding: '0.75rem 1rem', fontSize: '0.92rem', marginTop: 'auto' }}
+                        style={{ width: '100%', padding: '0.75rem 1rem', fontSize: '0.92rem', marginTop: 'auto', opacity: (!isAdminUser && selfieCooldownSeconds > 0) ? 0.65 : 1, cursor: (!isAdminUser && selfieCooldownSeconds > 0) ? 'not-allowed' : 'pointer' }}
                       >
-                        📸 Take Selfie {idx + 1}
+                        {(!isAdminUser && selfieCooldownSeconds > 0) ? `⏳ Wait ${selfieCooldownSeconds}s...` : `📸 Take Selfie ${idx + 1}`}
                       </button>
 
                       {isAdminUser && (
@@ -1430,9 +1442,15 @@ const PhotoUpload = ({ embeddedUserName = null }) => {
                       <button
                         type="button"
                         onClick={() => handleTaskCapture(pt, assignedPhoto?.id)}
+                        disabled={!isCompleted && !isAdminUser && selfieCooldownSeconds > 0}
                         className={`btn-pose-capture ${isCompleted ? 'retake' : ''}`}
+                        style={{ opacity: (!isCompleted && !isAdminUser && selfieCooldownSeconds > 0) ? 0.65 : 1, cursor: (!isCompleted && !isAdminUser && selfieCooldownSeconds > 0) ? 'not-allowed' : 'pointer' }}
                       >
-                        {isCompleted ? '🔄 Retake Pose Photo' : `📸 Capture Photo for Pose ${idx + 1}`}
+                        {isCompleted
+                          ? '🔄 Retake Pose Photo'
+                          : ((!isAdminUser && selfieCooldownSeconds > 0)
+                            ? `⏳ Wait ${selfieCooldownSeconds}s...`
+                            : `📸 Capture Photo for Pose ${idx + 1}`)}
                       </button>
 
                       {/* Admin Direct File Upload Option */}
@@ -1536,10 +1554,11 @@ const PhotoUpload = ({ embeddedUserName = null }) => {
                           <button
                             type="button"
                             onClick={() => handleTaskCapture(pt)}
+                            disabled={!isAdminUser && selfieCooldownSeconds > 0}
                             className="btn-pose-capture"
-                            style={{ width: '100%', padding: '0.55rem 0.5rem', fontSize: '0.82rem', fontWeight: 700, marginTop: 'auto', whiteSpace: 'nowrap' }}
+                            style={{ width: '100%', padding: '0.55rem 0.5rem', fontSize: '0.82rem', fontWeight: 700, marginTop: 'auto', whiteSpace: 'nowrap', opacity: (!isAdminUser && selfieCooldownSeconds > 0) ? 0.65 : 1, cursor: (!isAdminUser && selfieCooldownSeconds > 0) ? 'not-allowed' : 'pointer' }}
                           >
-                            📸 Capture Pose {idx + 5}
+                            {(!isAdminUser && selfieCooldownSeconds > 0) ? `⏳ Wait ${selfieCooldownSeconds}s...` : `📸 Capture Pose ${idx + 5}`}
                           </button>
 
                           {isAdminUser && (
@@ -2196,6 +2215,9 @@ const PhotoUpload = ({ embeddedUserName = null }) => {
               }
             } else {
               await uploadPostAPhotos([file]);
+              if (!Boolean(sessionStorage.getItem('adminToken'))) {
+                setSelfieCooldownSeconds(60);
+              }
               setActivePoseAIndex(prev => Math.min(3, prev + 1));
             }
           } else if (task.stage === 'Pose_Variation_B') {
@@ -2221,6 +2243,9 @@ const PhotoUpload = ({ embeddedUserName = null }) => {
               }
             } else {
               await uploadPostBPhotos([file]);
+              if (!Boolean(sessionStorage.getItem('adminToken'))) {
+                setSelfieCooldownSeconds(60);
+              }
               setActivePoseBIndex(prev => Math.min(3, prev + 1));
             }
           }
