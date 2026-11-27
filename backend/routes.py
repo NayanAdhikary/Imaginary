@@ -1296,7 +1296,7 @@ def upload_old_photo():
                 
                 db.session.add(photo)
                 db.session.flush() # Flush to get photo.id
-                _save_raw_exif_snapshot(photo, filepath, original_filename=original_client_filename, file_sha256=validation.get('sha256'))
+                _save_raw_exif_snapshot(photo, filepath, original_filename=file.filename)
                 
                 photo_item = {
                     'id': photo.id,
@@ -1460,7 +1460,7 @@ def upload_present_photos():
                 
                 db.session.add(photo)
                 db.session.flush() # Flush to get photo.id
-                _save_raw_exif_snapshot(photo, filepath, original_filename=original_client_filename, file_sha256=validation.get('sha256'))
+                _save_raw_exif_snapshot(photo, filepath, original_filename=file.filename)
                 
                 photo_item = {
                     'id': photo.id,
