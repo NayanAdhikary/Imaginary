@@ -18,7 +18,7 @@ export default function LiveCaptureModal({
 }) {
   const webcamRef = useRef(null);
   const [facingMode, setFacingMode] = useState('user');
-  const [fillLight, setFillLight] = useState(true);
+  const [fillLight, setFillLight] = useState(false);
   const [capturedFlash, setCapturedFlash] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [cooldownSeconds, setCooldownSeconds] = useState(0);
@@ -155,12 +155,12 @@ export default function LiveCaptureModal({
       <div style={{
         position: 'relative',
         width: '100%',
-        maxWidth: '560px',
-        backgroundColor: '#0f172a',
-        borderRadius: '20px',
-        border: '1px solid #334155',
+        maxWidth: '480px',
+        backgroundColor: '#0b1120',
+        borderRadius: '24px',
+        border: '1px solid rgba(148, 163, 184, 0.18)',
         overflow: 'hidden',
-        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
+        boxShadow: '0 25px 60px -15px rgba(0, 0, 0, 0.75)',
         display: 'flex',
         flexDirection: 'column'
       }}>
@@ -169,60 +169,89 @@ export default function LiveCaptureModal({
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
-          padding: '0.9rem 1.25rem',
-          borderBottom: '1px solid #1e293b',
-          backgroundColor: '#0f172a'
+          padding: '0.85rem 1.15rem',
+          borderBottom: '1px solid rgba(148, 163, 184, 0.12)',
+          backgroundColor: '#0b1120'
         }}>
-          <div>
-            <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#38bdf8', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-              {isSelfieStage
-                ? `Selfie Verification • Photo ${currentCount + 1} of ${maxCount}`
-                : `${stage === 'Pose_Variation_B' ? 'Pose Variation B (Diagonal)' : 'Pose Variation A (Cardinal)'} • Pose ${poseNumber} of 8`}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.15rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <span style={{
+                fontSize: '0.68rem',
+                fontWeight: 700,
+                color: '#38bdf8',
+                backgroundColor: 'rgba(56, 189, 248, 0.12)',
+                border: '1px solid rgba(56, 189, 248, 0.25)',
+                padding: '0.15rem 0.5rem',
+                borderRadius: '999px',
+                textTransform: 'uppercase',
+                letterSpacing: '0.06em'
+              }}>
+                {isSelfieStage
+                  ? `Selfie ${currentCount + 1} of ${maxCount}`
+                  : `${stage === 'Pose_Variation_B' ? 'Pose B' : 'Pose A'} • ${poseNumber} of 8`}
+              </span>
             </div>
-            <div style={{ fontSize: '1.05rem', fontWeight: 700, color: '#f8fafc', marginTop: '0.1rem' }}>
+            <div style={{ fontSize: '1rem', fontWeight: 700, color: '#f8fafc', letterSpacing: '-0.01em' }}>
               {title}
             </div>
           </div>
           <button
             onClick={onClose}
+            type="button"
             style={{
-              background: 'rgba(255, 255, 255, 0.1)',
-              border: 'none',
-              color: '#94a3b8',
-              width: '36px',
-              height: '36px',
+              background: 'rgba(255, 255, 255, 0.08)',
+              border: '1px solid rgba(255, 255, 255, 0.1)',
+              color: '#cbd5e1',
+              width: '34px',
+              height: '34px',
               borderRadius: '50%',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
-              fontSize: '1.25rem',
               transition: 'background 0.2s ease'
             }}
             title="Close Camera"
+            aria-label="Close Camera"
           >
-            ✕
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
           </button>
         </div>
 
         {/* Guidance Prompt Card (Selfies variation guide) */}
         {selfiePrompt && (
           <div style={{
-            backgroundColor: selfiePrompt.noGlasses ? 'rgba(245, 158, 11, 0.12)' : 'rgba(34, 197, 94, 0.12)',
-            borderBottom: `1px solid ${selfiePrompt.noGlasses ? '#f59e0b' : '#22c55e'}`,
-            padding: '0.65rem 1.25rem',
+            backgroundColor: selfiePrompt.noGlasses ? 'rgba(245, 158, 11, 0.08)' : 'rgba(16, 185, 129, 0.08)',
+            borderBottom: `1px solid ${selfiePrompt.noGlasses ? 'rgba(245, 158, 11, 0.3)' : 'rgba(16, 185, 129, 0.25)'}`,
+            padding: '0.6rem 1.15rem',
             display: 'flex',
             alignItems: 'center',
-            gap: '0.75rem'
+            gap: '0.65rem'
           }}>
-            <span style={{ fontSize: '1.4rem' }}>
-              {selfiePrompt.noGlasses ? '👓❌' : '📸'}
-            </span>
-            <div>
-              <div style={{ fontSize: '0.85rem', fontWeight: 700, color: selfiePrompt.noGlasses ? '#fef08a' : '#86efac' }}>
+            <div style={{
+              width: '30px',
+              height: '30px',
+              borderRadius: '8px',
+              backgroundColor: selfiePrompt.noGlasses ? 'rgba(245, 158, 11, 0.15)' : 'rgba(16, 185, 129, 0.15)',
+              color: selfiePrompt.noGlasses ? '#fbbf24' : '#34d399',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0
+            }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: '0.82rem', fontWeight: 700, color: selfiePrompt.noGlasses ? '#fde68a' : '#6ee7b7', lineHeight: 1.25 }}>
                 {selfiePrompt.text}
               </div>
-              <div style={{ fontSize: '0.72rem', color: '#cbd5e1' }}>
+              <div style={{ fontSize: '0.7rem', color: '#94a3b8', marginTop: '0.1rem' }}>
                 {selfiePrompt.noGlasses ? 'Please remove your glasses for this capture' : 'Change clothing, lighting or room between captures'}
               </div>
             </div>
@@ -423,142 +452,197 @@ export default function LiveCaptureModal({
             </div>
           )}
 
-          {/* Screen Fill Light / Ring Glow to eliminate low-light camera noise */}
+          {/* Screen Fill Light / Sleek Ring Glow (non-obscuring) */}
           {fillLight && (
             <div style={{
               position: 'absolute',
               inset: 0,
-              boxShadow: 'inset 0 0 70px 30px rgba(255, 255, 255, 0.9)',
+              boxShadow: 'inset 0 0 28px 6px rgba(255, 255, 255, 0.35)',
               pointerEvents: 'none',
               zIndex: 150,
-              border: '6px solid #ffffff'
+              border: '3px solid rgba(255, 255, 255, 0.85)'
             }} />
           )}
 
-          {/* Shutter Capture Flash */}
+          {/* Sleek Translucent Capture Confirmation */}
           {capturedFlash && (
             <div style={{
               position: 'absolute',
               inset: 0,
-              backgroundColor: 'rgba(255, 255, 255, 0.85)',
+              backgroundColor: 'rgba(11, 17, 32, 0.55)',
+              backdropFilter: 'blur(4px)',
               zIndex: 200,
               display: 'flex',
+              flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: '3rem',
-              color: '#16a34a',
-              fontWeight: 'bold',
-              transition: 'opacity 0.3s ease'
+              gap: '0.5rem',
+              transition: 'opacity 0.25s ease'
             }}>
-              ✓
+              <div style={{
+                width: '56px',
+                height: '56px',
+                borderRadius: '50%',
+                backgroundColor: '#16a34a',
+                color: '#ffffff',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: '0 8px 24px rgba(22, 163, 74, 0.45)'
+              }}>
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </div>
+              <span style={{ color: '#f8fafc', fontSize: '0.85rem', fontWeight: 700 }}>
+                {isProcessing ? 'Saving photo...' : 'Captured'}
+              </span>
             </div>
           )}
         </div>
 
         {/* Bottom Controls */}
         <div style={{
-          padding: '1rem 1.25rem calc(1rem + env(safe-area-inset-bottom, 0px)) 1.25rem',
-          backgroundColor: '#0f172a',
-          borderTop: '1px solid #1e293b',
+          padding: '0.9rem 1.15rem calc(0.9rem + env(safe-area-inset-bottom, 0px)) 1.15rem',
+          backgroundColor: '#0b1120',
+          borderTop: '1px solid rgba(148, 163, 184, 0.12)',
           display: 'flex',
           flexDirection: 'column',
-          gap: '0.75rem'
+          gap: '0.65rem'
         }}>
-          <div style={{ display: 'flex', gap: '0.75rem' }}>
-            {/* Camera Switch button (for mobile phones) */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+            {/* Camera Switch button */}
             <button
               onClick={toggleCameraFacing}
               type="button"
               disabled={cooldownSeconds > 0}
               style={{
-                padding: '0.8rem 1rem',
-                backgroundColor: '#1e293b',
-                color: '#f8fafc',
-                border: '1px solid #334155',
-                borderRadius: '10px',
-                fontSize: '0.85rem',
+                height: '46px',
+                padding: '0 0.85rem',
+                backgroundColor: 'rgba(30, 41, 59, 0.9)',
+                color: '#e2e8f0',
+                border: '1px solid rgba(148, 163, 184, 0.2)',
+                borderRadius: '12px',
+                fontSize: '0.8rem',
                 fontWeight: 600,
                 cursor: cooldownSeconds > 0 ? 'not-allowed' : 'pointer',
                 display: 'flex',
                 alignItems: 'center',
+                justifyContent: 'center',
                 gap: '0.4rem',
-                flexShrink: 0
+                flexShrink: 0,
+                whiteSpace: 'nowrap'
               }}
               title="Switch Camera"
             >
-              🔄 Flip
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M11 19H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5" />
+                <path d="M13 5h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-5" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <span>Flip</span>
             </button>
 
-            {/* Screen Fill Light button for brightening face in dim indoor rooms */}
-            <button
-              onClick={() => setFillLight(prev => !prev)}
-              type="button"
-              disabled={cooldownSeconds > 0}
-              style={{
-                padding: '0.8rem 1rem',
-                backgroundColor: fillLight ? '#fef08a' : '#1e293b',
-                color: fillLight ? '#854d0e' : '#f8fafc',
-                border: fillLight ? '1px solid #facc15' : '1px solid #334155',
-                borderRadius: '10px',
-                fontSize: '0.85rem',
-                fontWeight: 700,
-                cursor: cooldownSeconds > 0 ? 'not-allowed' : 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.4rem',
-                flexShrink: 0
-              }}
-              title="Screen Fill Light to eliminate dim noise"
-            >
-              {fillLight ? '💡 Light ON' : '💡 Light'}
-            </button>
-
-            {/* Shutter Button - Always visible so user can take picture any time */}
+            {/* Primary Shutter Button */}
             <button
               onClick={triggerManualCapture}
               disabled={isProcessing || cooldownSeconds > 0}
               type="button"
               style={{
                 flex: 1,
-                padding: '0.95rem 1.5rem',
-                backgroundColor: overlayState === 'HOLDING' ? '#16a34a' : '#2563eb',
+                height: '46px',
+                padding: '0 1.15rem',
+                background: isProcessing
+                  ? '#1d4ed8'
+                  : (overlayState === 'HOLDING'
+                    ? 'linear-gradient(135deg, #16a34a, #15803d)'
+                    : 'linear-gradient(135deg, #2563eb, #1d4ed8)'),
                 color: '#ffffff',
-                border: overlayState === 'HOLDING' ? '2px solid #86efac' : 'none',
+                border: overlayState === 'HOLDING' ? '1.5px solid #86efac' : '1px solid rgba(255,255,255,0.12)',
                 borderRadius: '12px',
-                fontSize: '1.05rem',
-                fontWeight: 800,
+                fontSize: '0.92rem',
+                fontWeight: 700,
                 cursor: (isProcessing || cooldownSeconds > 0) ? 'not-allowed' : 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                gap: '0.6rem',
+                gap: '0.5rem',
+                whiteSpace: 'nowrap',
                 boxShadow: overlayState === 'HOLDING'
-                  ? '0 0 20px rgba(34, 197, 94, 0.6)'
-                  : '0 4px 14px rgba(37, 99, 235, 0.4)',
-                animation: overlayState === 'HOLDING' ? 'pulse 1.5s infinite' : 'none',
+                  ? '0 0 20px rgba(34, 197, 94, 0.5)'
+                  : '0 4px 14px rgba(37, 99, 235, 0.35)',
                 transition: 'all 0.2s ease'
               }}
             >
-              {isProcessing
-                ? '⚡ Saving Photo...'
-                : (overlayState === 'HOLDING'
-                  ? '📸 Take Picture (Aligned)'
-                  : '📸 Take Picture')}
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+              <span>
+                {isProcessing
+                  ? 'Saving Photo...'
+                  : (overlayState === 'HOLDING' ? 'Capture (Aligned)' : 'Capture Photo')}
+              </span>
+            </button>
+
+            {/* Screen Fill Light toggle */}
+            <button
+              onClick={() => setFillLight(prev => !prev)}
+              type="button"
+              disabled={cooldownSeconds > 0}
+              style={{
+                height: '46px',
+                padding: '0 0.85rem',
+                backgroundColor: fillLight ? 'rgba(250, 204, 21, 0.16)' : 'rgba(30, 41, 59, 0.9)',
+                color: fillLight ? '#fde047' : '#e2e8f0',
+                border: fillLight ? '1px solid rgba(250, 204, 21, 0.5)' : '1px solid rgba(148, 163, 184, 0.2)',
+                borderRadius: '12px',
+                fontSize: '0.8rem',
+                fontWeight: 600,
+                cursor: cooldownSeconds > 0 ? 'not-allowed' : 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '0.4rem',
+                flexShrink: 0,
+                whiteSpace: 'nowrap'
+              }}
+              title="Toggle Screen Fill Light"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="5" />
+                <line x1="12" y1="1" x2="12" y2="3" />
+                <line x1="12" y1="21" x2="12" y2="23" />
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                <line x1="1" y1="12" x2="3" y2="12" />
+                <line x1="21" y1="12" x2="23" y2="12" />
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+              </svg>
+              <span>{fillLight ? 'Light ON' : 'Light'}</span>
             </button>
           </div>
 
-          {/* Helper hint below button */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.78rem', color: '#94a3b8' }}>
-            <span>
+          {/* Clean single-line status bar */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.74rem', color: '#94a3b8', gap: '0.5rem' }}>
+            <span style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              <span style={{
+                width: '7px',
+                height: '7px',
+                borderRadius: '50%',
+                backgroundColor: overlayState === 'HOLDING' ? '#22c55e' : (overlayState === 'TOO_FAR' ? '#f59e0b' : (overlayState === 'SAME_BACKGROUND' ? '#ef4444' : '#38bdf8')),
+                flexShrink: 0
+              }} />
               {overlayState === 'HOLDING'
-                ? '✅ Angle Matched! Ready to capture.'
+                ? 'Angle matched — ready to capture'
                 : (overlayState === 'TOO_FAR'
-                  ? '🟠 Come closer to the camera'
+                  ? 'Move slightly closer to camera'
                   : (overlayState === 'SAME_BACKGROUND'
-                    ? '🔴 Change background location'
-                    : '💡 Align face for optimal verification'))}
+                    ? 'Change background location'
+                    : 'Align face inside the guide'))}
             </span>
-            <span style={{ color: '#64748b' }}>HD Native (≥128 KB)</span>
+            <span style={{ color: '#64748b', whiteSpace: 'nowrap', flexShrink: 0 }}>HD • ≥128 KB</span>
           </div>
         </div>
       </div>
