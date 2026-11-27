@@ -17,7 +17,6 @@ const Header = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef(null);
 
-  const isUserPage = location.pathname.startsWith('/upload/') || location.pathname.startsWith('/dashboard/');
   const isAdminPage = location.pathname === '/admin';
   const sessionUserId = sessionStorage.getItem('userId');
   const sessionUserName = sessionStorage.getItem('userName');

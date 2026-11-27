@@ -3,8 +3,6 @@ import { captureFrame } from './captureFrame';
 import { exposureOk, faceDistanceOk } from './qualityChecks';
 import { extractEdgeFeatures, compareEdgeFeatures } from './backgroundCheck';
 
-const HOLD_MS = 600;
-
 export function useAutoCapture({
   isAligned,
   faceDetected,
@@ -22,7 +20,6 @@ export function useAutoCapture({
 
   const holdStartRef = useRef(null);
   const isCapturingRef = useRef(false);
-  const animFrameRef = useRef(null);
 
   const performCapture = useCallback(async () => {
     const video = videoRef.current?.video || videoRef.current;

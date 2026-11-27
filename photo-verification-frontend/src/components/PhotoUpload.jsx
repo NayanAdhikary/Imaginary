@@ -650,7 +650,7 @@ const PhotoUpload = ({ embeddedUserName = null }) => {
     setReplacingPhotoId(photoId);
     setActiveTaskForCamera(task);
     setShowCamera(true);
-  }, [selfieCooldownSeconds]);
+  }, [selfieCooldownSeconds, toast]);
 
   const handleTaskUpload = useCallback(async (file, task) => {
     if (!file) return;

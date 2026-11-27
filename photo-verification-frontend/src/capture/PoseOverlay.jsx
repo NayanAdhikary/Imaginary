@@ -83,42 +83,6 @@ function AngleGauge({ pose, target, isNeutral = false }) {
   );
 }
 
-function HeadSilhouette({ angle, poseNumber }) {
-  if (!angle) return null;
-  const [pitch, yaw] = angle;
-  // Tilt visually according to target pitch and yaw
-  const transX = -yaw * 1.4;
-  const transY = -pitch * 1.4;
-  
-  // For Pose B diagonal bands (pos 5-8), apply prominent 3D rotational perspective
-  const isDiagonal = poseNumber >= 5 && poseNumber <= 8;
-  const rotDeg = isDiagonal ? (-yaw * 0.6) : (-yaw * 0.35);
-  const transform = `translate(${transX}, ${transY}) rotate(${rotDeg} 200 250)`;
-
-  return (
-    <g transform={transform}>
-      <ellipse
-        cx="200"
-        cy="250"
-        rx="105"
-        ry="145"
-        stroke="#f59e0b"
-        strokeWidth="2.5"
-        strokeDasharray="6 6"
-        fill="rgba(245, 158, 11, 0.08)"
-      />
-      {/* Ghost nose marker pointing in diagonal orientation */}
-      <circle cx="200" cy="250" r="4" fill="#f59e0b" />
-      <line x1="165" y1="210" x2="185" y2="210" stroke="#f59e0b" strokeWidth="2" />
-      <line x1="215" y1="210" x2="235" y2="210" stroke="#f59e0b" strokeWidth="2" />
-      {/* Diagonal chin indicator line */}
-      {isDiagonal && (
-        <line x1="190" y1="380" x2="210" y2="380" stroke="#f59e0b" strokeWidth="2" strokeDasharray="3 3" />
-      )}
-    </g>
-  );
-}
-
 export default function PoseOverlay({
   state = "SEARCHING",
   pose,
@@ -142,11 +106,6 @@ export default function PoseOverlay({
   } else if (state === "ALIGNING") {
     displayHint = qualityWarning || (isPoseStep && direction ? DIRECTION_TEXT[direction] : (pose?.message || "Position your face in the oval"));
   }
-
-  // Circular progress ring parameters
-  const ringRadius = 12;
-  const ringCircumference = 2 * Math.PI * ringRadius;
-  const strokeDashoffset = ringCircumference * (1 - (holdProgress || 0));
 
   return (
     <svg
