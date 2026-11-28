@@ -159,7 +159,7 @@ const FrontPage = () => {
                   Sign In with Password
                 </button>
                 <span> • </span>
-                <button type="button" className="link-button" onClick={() => navigate('/register')}>
+                <button type="button" className="link-button" onClick={() => navigate('/')}>
                   New Account
                 </button>
               </div>
