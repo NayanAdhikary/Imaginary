@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation, Link, Navigate, useNavigate } from 'react-router-dom';
-import LandingPage from './components/LandingPage.jsx';
 import Registration from './components/Registration.jsx';
 import Login from './components/Login.jsx';
 import PhotoUpload from './components/PhotoUpload.jsx';
@@ -221,8 +220,8 @@ const Header = () => {
                 Sign In
               </Link>
             )}
-            {location.pathname !== '/register' && (
-              <Link to="/register" className="header-auth-link register-pill">
+            {location.pathname !== '/' && (
+              <Link to="/" className="header-auth-link register-pill">
                 Register
               </Link>
             )}
@@ -237,7 +236,6 @@ const Header = () => {
 const AppContent = () => {
   const location = useLocation();
   const isAdmin = location.pathname.startsWith('/admin');
-  const isLanding = location.pathname === '/';
   const toast = useToast();
 
   useEffect(() => {
@@ -246,11 +244,10 @@ const AppContent = () => {
 
   return (
     <div className="App">
-      {!isLanding && <Header />}
-      <main className={isAdmin ? 'admin-main-wrapper' : isLanding ? 'landing-main-wrapper' : 'user-main-wrapper'}>
+      <Header />
+      <main className={isAdmin ? 'admin-main-wrapper' : 'user-main-wrapper'}>
         <Routes>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/register" element={<Registration />} />
+          <Route path="/" element={<Registration />} />
           <Route path="/login" element={<Login />} />
           <Route path="/upload/:userName" element={<PhotoUpload />} />
           <Route path="/dashboard/:userName" element={<Dashboard />} />
