@@ -2,6 +2,8 @@
 
 **Imaginary** is a full-stack photo verification and biometric dataset collection platform built with **Flask (Python)** and **React**. It guides candidates through uploading historical photos and capturing live neutral/pose selfies, validates image quality and EXIF metadata, archives raw EXIF blocks, and exports compliant dataset packages.
 
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the full system architecture, sequence flows, and ER data model.
+
 ---
 
 ## Key Features

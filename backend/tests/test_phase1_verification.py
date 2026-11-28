@@ -290,3 +290,34 @@ def test_multiworker_cache_invalidation_inplace_update_and_fk_cascade():
                 if a:
                     db.session.delete(a)
             db.session.commit()
+
+
+def test_raw_exif_snapshot_and_friendly_error_sanitization():
+    from routes import _friendly_error_response
+
+    raw_with_exif = _make_jpeg_bytes(
+        make="Apple",
+        model="iPhone 15",
+        dto="2023:06:15 10:30:00",
+        create_dt="2023:06:15 10:30:00",
+        modify_dt="2023:06:15 10:30:00",
+    )
+    with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as tf:
+        tf.write(raw_with_exif)
+        tmp_path = tf.name
+    try:
+        snap = cv_exif.capture_raw_exif_snapshot(tmp_path)
+        assert snap["raw_exif_b64"]
+        assert snap["datetime_original"] == "2023:06:15 10:30:00"
+        assert snap["camera_make"] == "Apple"
+        assert snap["camera_model"] == "iPhone 15"
+    finally:
+        if os.path.exists(tmp_path):
+            os.remove(tmp_path)
+
+    with app.app_context():
+        resp, status = _friendly_error_response(Exception("(sqlite3.OperationalError) database is locked [SQL: INSERT INTO photo ...]"))
+        assert status == 503
+        msg = resp.get_json()["error"]
+        assert "sqlite3" not in msg.lower()
+        assert "insert into" not in msg.lower()
