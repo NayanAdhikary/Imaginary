@@ -424,11 +424,14 @@ def format_photo_response(photo, is_admin=False):
         val.pop('duplicate_match', None)
 
     v_param = int(photo.uploaded_at.timestamp()) if photo.uploaded_at else int(time.time())
+    ext_raw = os.path.splitext(photo.file_path or photo.custom_filename or '')[1].lstrip('.').upper()
+    file_format = 'JPG' if ext_raw in ('', 'JPEG') else ext_raw
     return {
         'id': photo.id,
         'user_id': photo.user_id,
         'url': f'/photos/{photo.id}/file?uid={photo.user_id}&v={v_param}',
         'custom_filename': photo.custom_filename,
+        'file_format': val.get('file_format') or file_format,
         'is_valid': photo.is_valid,
         'validation_results': val,
         'uploaded_at': (photo.uploaded_at.isoformat() + 'Z') if photo.uploaded_at else None
@@ -977,13 +980,36 @@ def get_photo_file(photo_id):
             return make_response('', 304)
 
         # Serve raw, untouched photo bytes directly as uploaded by the user
+        # (For browser <img> preview of HEIC/HEIF, render an in-memory JPEG preview without altering disk file)
         is_download = request.args.get('download') in ('1', 'true', 'yes')
         filename = photo.custom_filename or os.path.basename(file_path)
-        with open(file_path, 'rb') as f:
-            img_bytes = f.read()
+        ext_lower = os.path.splitext(file_path)[1].lower()
+        mime_map = {
+            '.jpg': 'image/jpeg',
+            '.jpeg': 'image/jpeg',
+            '.png': 'image/png',
+            '.heic': 'image/heic',
+            '.heif': 'image/heif',
+        }
+        serve_mime = mime_map.get(ext_lower, 'image/jpeg')
+
+        if not is_download and ext_lower in ('.heic', '.heif'):
+            from PIL import ImageOps
+            with Image.open(file_path) as im:
+                im = ImageOps.exif_transpose(im)
+                if im.mode != 'RGB':
+                    im = im.convert('RGB')
+                buf = io.BytesIO()
+                im.save(buf, format='JPEG', quality=90)
+                img_bytes = buf.getvalue()
+            serve_mime = 'image/jpeg'
+        else:
+            with open(file_path, 'rb') as f:
+                img_bytes = f.read()
+
         response = make_response(send_file(
             io.BytesIO(img_bytes),
-            mimetype='image/jpeg',
+            mimetype=serve_mime,
             as_attachment=is_download,
             download_name=filename
         ))
@@ -1283,7 +1309,11 @@ def upload_old_photo():
                 
                 # Save photo record
                 validation['server_upload_time'] = datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
-                custom_name = f"historic_{existing_old_photos_count + i + 1}.jpg"
+                orig_ext = os.path.splitext(filename)[1].lower() or '.jpg'
+                if orig_ext not in ('.jpg', '.jpeg', '.png', '.heic', '.heif'):
+                    orig_ext = '.jpg'
+                validation['file_format'] = orig_ext.lstrip('.').upper().replace('JPEG', 'JPG')
+                custom_name = f"historic_{existing_old_photos_count + i + 1}{orig_ext}"
                 photo = Photo(
                     user_id=user_id,
                     photo_type='old',
@@ -1302,6 +1332,7 @@ def upload_old_photo():
                     'id': photo.id,
                     'user_id': photo.user_id,
                     'file_path': filepath,
+                    'file_format': (os.path.splitext(filepath)[1].lstrip('.').upper().replace('JPEG', 'JPG') or 'JPG'),
                     'url': f'/photos/{photo.id}/file?uid={photo.user_id}',
                     'validation_results': validation,
                     'is_valid': validation['is_valid']
@@ -1322,7 +1353,7 @@ def upload_old_photo():
                     user_id=user_id,
                     filepath=up['file_path'],
                     date_str=val_up.get('exif_date'),
-                    custom_filename=f"historic_{existing_old_photos_count + uploaded_photos.index(up) + 1}.jpg",
+                    custom_filename=up.get('custom_filename') or f"historic_{existing_old_photos_count + uploaded_photos.index(up) + 1}.jpg",
                     sha256_hash=val_up.get('sha256'),
                     dhash_hex=val_up.get('dhash')
                 )
@@ -1466,6 +1497,7 @@ def upload_present_photos():
                     'id': photo.id,
                     'user_id': photo.user_id,
                     'file_path': filepath,
+                    'file_format': (os.path.splitext(filepath)[1].lstrip('.').upper().replace('JPEG', 'JPG') or 'JPG'),
                     'url': f'/photos/{photo.id}/file?uid={photo.user_id}',
                     'validation_results': current_validation,
                     'is_valid': current_validation['is_valid']
@@ -1563,6 +1595,7 @@ def upload_post_a_photos():
                     'id': photo.id,
                     'user_id': photo.user_id,
                     'file_path': filepath,
+                    'file_format': (os.path.splitext(filepath)[1].lstrip('.').upper().replace('JPEG', 'JPG') or 'JPG'),
                     'url': f'/photos/{photo.id}/file?uid={photo.user_id}',
                     'is_valid': validation['is_valid'],
                     'validation_results': validation
@@ -1645,6 +1678,7 @@ def upload_post_b_photos():
                     'id': photo.id,
                     'user_id': photo.user_id,
                     'file_path': filepath,
+                    'file_format': (os.path.splitext(filepath)[1].lstrip('.').upper().replace('JPEG', 'JPG') or 'JPG'),
                     'url': f'/photos/{photo.id}/file?uid={photo.user_id}',
                     'is_valid': validation['is_valid'],
                     'validation_results': validation

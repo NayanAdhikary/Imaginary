@@ -12,7 +12,7 @@ class Config:
     MIN_OLD_PHOTO_SIZE = 128 * 1024  # 128KB
     REQUIRED_PRESENT_PHOTOS = 5
     
-    ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg'}
+    ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'heic', 'heif'}
 
     # High-Performance Database Engine & Connection Pool Configuration
     SQLALCHEMY_ENGINE_OPTIONS = {

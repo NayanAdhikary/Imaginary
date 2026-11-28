@@ -123,6 +123,18 @@ const PhotoUpload = ({ embeddedUserName = null }) => {
     setDuplicateDateWarning('');
   }, [userName]);
 
+  const getPhotoFormat = (photo, val = {}) => {
+    const rawFmt = photo?.file_format || val?.file_format;
+    if (rawFmt) return String(rawFmt).toUpperCase();
+    const srcName = photo?.custom_filename || photo?.file_path || '';
+    const match = String(srcName).match(/\.([a-zA-Z0-9]+)$/);
+    if (match) {
+      const ext = match[1].toUpperCase();
+      return ext === 'JPEG' ? 'JPG' : ext;
+    }
+    return 'JPG';
+  };
+
   const getFriendlyError = (err, fallback = 'Upload failed. Please try again.') => {
     const raw = err?.response?.data?.error;
     if (!raw || typeof raw !== 'string') return fallback;
@@ -999,7 +1011,7 @@ const PhotoUpload = ({ embeddedUserName = null }) => {
               {isHistorySatisfied ? '✓' : '1'}
             </div>
             <span className="stepper-node-name">Historical</span>
-            <span className="stepper-node-count">{oldPhotos.length}/3+</span>
+            <span className="stepper-node-count">{oldPhotos.length}/18</span>
           </button>
 
           {/* Node 2: Selfies (Step 2) */}
@@ -1160,6 +1172,12 @@ const PhotoUpload = ({ embeddedUserName = null }) => {
                         </div>
 
                         <div className="checks-list">
+                          <div className="check-row">
+                            <span>Format:</span>
+                            <span style={{ fontWeight: 700, color: '#334155' }}>
+                              {getPhotoFormat(photo, val)}
+                            </span>
+                          </div>
                           <div className="check-row">
                             <span>EXIF Date:</span>
                             <span className={isValidExifDate(val.exif_date) ? "text-ok" : "text-bad"} style={{ fontWeight: 700 }}>
@@ -1853,6 +1871,12 @@ const PhotoUpload = ({ embeddedUserName = null }) => {
                           </span>
                         </div>
                         <div className="checks-list">
+                          <div className="check-row">
+                            <span className="check-label">Format:</span>
+                            <span style={{ fontWeight: 700, color: '#334155' }}>
+                              {getPhotoFormat(photo, val)}
+                            </span>
+                          </div>
                           <div className="check-row">
                             <span className="check-label">EXIF Date:</span>
                             <span className={hasAuthenticExif ? "text-ok" : "text-bad"} style={{ fontWeight: 700 }}>
