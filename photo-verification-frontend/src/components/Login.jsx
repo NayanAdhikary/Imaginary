@@ -155,7 +155,7 @@ const Login = () => {
 
           <div className="reg-alt-link-row">
             <span>Don't have an account yet? </span>
-            <Link to="/" style={{ color: '#2563eb', fontWeight: 700, textDecoration: 'none' }}>
+            <Link to="/register" style={{ color: '#2563eb', fontWeight: 700, textDecoration: 'none' }}>
               Register here
             </Link>
           </div>

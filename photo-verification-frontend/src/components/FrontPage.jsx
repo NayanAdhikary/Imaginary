@@ -159,7 +159,7 @@ const FrontPage = () => {
                   Sign In with Password
                 </button>
                 <span> • </span>
-                <button type="button" className="link-button" onClick={() => navigate('/')}>
+                <button type="button" className="link-button" onClick={() => navigate('/register')}>
                   New Account
                 </button>
               </div>
@@ -214,7 +214,7 @@ const FrontPage = () => {
                 <div className="step-card-header">
                   <span className="step-icon">📂</span>
                   <h3>Historical Photos</h3>
-                  <span className="step-count-pill">18 Past Shots</span>
+                  <span className="step-count-pill">3+ Past Shots</span>
                 </div>
                 <p>
                   Opens after poses. Upload past photos from your phone gallery or camera roll. <strong>Zero timing clauses or cooldowns.</strong>
