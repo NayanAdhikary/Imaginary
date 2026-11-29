@@ -16,11 +16,29 @@ EXIF_TAG_DATETIME_DIGITIZED = 36868
 EXIF_TAG_DATETIME = 306
 
 
+_NON_CAMERA_SOFTWARE_TOKENS = (
+    "photoshop", "gimp", "lightroom", "exiftool", "snapseed",
+    "picsart", "canva", "remini", "pixelmator", "affinity", "paint.net",
+    "screenshot", "facebook", "instagram", "whatsapp", "telegram",
+    "snapchat", "webcapture",
+)
+
+
+def _clean_exif_str(val):
+    if val is None:
+        return ""
+    if isinstance(val, bytes):
+        val = val.decode("utf-8", errors="ignore")
+    return str(val).strip().strip("\x00").strip()
+
+
 def validate_exif_datetime_original(file_path, return_value=False):
     """
-    Validate EXIF 'DateTimeOriginal' (tag 36867 / 0x9003) using the exact
-    TELUS TrueFace validate_folders-final.py specification.
+    Validate EXIF 'DateTimeOriginal' (tag 36867 / 0x9003) and genuine camera hardware
+    metadata (Make tag 271 / Model tag 272) for historical photos.
     Checks Exif sub-IFD (0x8769) first, then main IFD.
+    Rejects images missing camera Make/Model or carrying non-camera/screenshot/social-media
+    software tags even if DateTimeOriginal is present.
     Returns None (or (value, None) if return_value=True) when valid,
     or an error string (or (None, error) if return_value=True) when missing/invalid.
     """
@@ -44,12 +62,29 @@ def validate_exif_datetime_original(file_path, return_value=False):
             if not value:
                 value = exif.get(EXIF_TAG_DATETIME_ORIGINAL)
 
-            if isinstance(value, bytes):
-                value = value.decode("utf-8", errors="ignore")
-            clean_val = str(value).strip().strip("\x00") if value else ""
+            clean_val = _clean_exif_str(value)
             if not clean_val:
                 err = "EXIF date is missing"
                 return (None, err) if return_value else err
+
+            clean_make = _clean_exif_str(exif.get(271))
+            clean_model = _clean_exif_str(exif.get(272))
+            if not clean_make and not clean_model:
+                err = "Invalid EXIF: missing camera Make/Model (screenshot or social media image)"
+                return (None, err) if return_value else err
+
+            if clean_make.lower() == "imaginary" or "webcapture" in clean_model.lower():
+                err = "Invalid EXIF: live web capture cannot be used as a historical photo"
+                return (None, err) if return_value else err
+
+            clean_software = _clean_exif_str(exif.get(305))
+            if clean_software:
+                sw_low = clean_software.lower()
+                for tok in _NON_CAMERA_SOFTWARE_TOKENS:
+                    if tok in sw_low:
+                        err = f"Invalid EXIF: non-camera software detected ({clean_software})"
+                        return (None, err) if return_value else err
+
             return (clean_val, None) if return_value else None
     except Exception:
         err = "EXIF date is missing"

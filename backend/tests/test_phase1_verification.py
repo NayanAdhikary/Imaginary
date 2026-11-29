@@ -143,6 +143,45 @@ def test_missing_exif_metadata_historical_validation():
             os.remove(tmp_path)
 
 
+def test_historical_rejects_dto_without_camera_make_model_or_with_non_camera_software():
+    proc = ImageProcessor()
+
+    # Case 1: DateTimeOriginal present, but Make & Model are missing (Facebook/social download or screenshot)
+    raw_no_hw = _make_jpeg_bytes(dto="2023:05:10 14:00:00")
+    with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as tf:
+        tf.write(raw_no_hw)
+        path_no_hw = tf.name
+    try:
+        with patch("cv.ingest.detect_faces", return_value=[(100, 100, 200, 200)]):
+            val = proc.validate_old_photo(path_no_hw)
+        assert val["is_valid"] is False
+        assert val["exif_date"] is None
+        assert any("missing camera Make/Model" in r for r in val["rejection_reasons"])
+    finally:
+        if os.path.exists(path_no_hw):
+            os.remove(path_no_hw)
+
+    # Case 2: DateTimeOriginal + Make/Model present, but non-camera software (e.g. Facebook / Photoshop)
+    raw_fb_sw = _make_jpeg_bytes(
+        dto="2023:05:10 14:00:00",
+        make="vivo",
+        model="vivo Y21 5G",
+        software="Facebook",
+    )
+    with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as tf:
+        tf.write(raw_fb_sw)
+        path_fb_sw = tf.name
+    try:
+        with patch("cv.ingest.detect_faces", return_value=[(100, 100, 200, 200)]):
+            val = proc.validate_old_photo(path_fb_sw)
+        assert val["is_valid"] is False
+        assert val["exif_date"] is None
+        assert any("non-camera software" in r for r in val["rejection_reasons"])
+    finally:
+        if os.path.exists(path_fb_sw):
+            os.remove(path_fb_sw)
+
+
 def test_live_capture_provenance_separation():
     raw_no_exif = _make_jpeg_bytes()
     with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as tf:
