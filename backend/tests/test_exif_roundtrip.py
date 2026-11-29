@@ -25,8 +25,7 @@ def _create_jpeg_bytes(with_exif=False, make="Canon", model="EOS 5D", dt="2018:0
             },
             "Exif": {
                 piexif.ExifIFD.DateTimeOriginal: dt.encode("utf-8"),
-                piexif.ExifIFD.DateTimeDigitized: dt.encode("utf-8"),
-                piexif.ExifIFD.ISOSpeedRatings: 100,
+                piexif.ExifIFD.DateTimeDigitized: dt.encode("utf-8")
             },
             "GPS": {},
             "1st": {}

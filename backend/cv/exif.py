@@ -23,28 +23,6 @@ _NON_CAMERA_SOFTWARE_TOKENS = (
     "snapchat", "webcapture",
 )
 
-_NON_DCIM_FILENAME_TOKENS = (
-    "screenshot", "screen_shot", "screen-shot", "screenrecord",
-    "fb_img_", "-wa0", "whatsapp", "instagram", "snapchat",
-    "telegram", "received_", "download", "snip",
-)
-
-# Exif sub-IFD tags that genuine DCIM/Camera photos always carry
-_CAMERA_OPTICS_TAGS = (
-    33437,  # FNumber
-    33434,  # ExposureTime
-    34855,  # ISOSpeedRatings / PhotographicSensitivity
-    37386,  # FocalLength
-)
-
-
-def is_non_dcim_filename(filename: str) -> bool:
-    """Return True if a client filename clearly indicates a screenshot or social/download folder."""
-    if not filename:
-        return False
-    low = os.path.basename(str(filename)).lower()
-    return any(tok in low for tok in _NON_DCIM_FILENAME_TOKENS)
-
 
 def _clean_exif_str(val):
     if val is None:
@@ -97,18 +75,6 @@ def validate_exif_datetime_original(file_path, return_value=False):
 
             if clean_make.lower() == "imaginary" or "webcapture" in clean_model.lower():
                 err = "EXIF date is missing (live web capture)"
-                return (None, err) if return_value else err
-
-            try:
-                sub_ifd = exif.get_ifd(EXIF_IFD_POINTER) or {}
-            except Exception:
-                sub_ifd = {}
-            has_camera_optics = any(
-                sub_ifd.get(tag) is not None or exif.get(tag) is not None
-                for tag in _CAMERA_OPTICS_TAGS
-            )
-            if not has_camera_optics:
-                err = "EXIF date is missing (no camera lens/exposure metadata)"
                 return (None, err) if return_value else err
 
             clean_software = _clean_exif_str(exif.get(305))

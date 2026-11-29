@@ -44,8 +44,6 @@ def _make_jpeg_bytes(
         exif_dict["Exif"][piexif.ExifIFD.DateTimeOriginal] = dto.encode("utf-8")
     if create_dt:
         exif_dict["Exif"][piexif.ExifIFD.DateTimeDigitized] = create_dt.encode("utf-8")
-    if make or model:
-        exif_dict["Exif"][piexif.ExifIFD.ISOSpeedRatings] = 100
 
     save_kwargs = {"format": "JPEG", "quality": 92}
     if any(exif_dict["0th"]) or any(exif_dict["Exif"]):
@@ -184,26 +182,6 @@ def test_historical_rejects_dto_without_camera_make_model_or_with_non_camera_sof
     finally:
         if os.path.exists(path_fb_sw):
             os.remove(path_fb_sw)
-
-    # Case 3: Screenshot / downloaded filename even with camera EXIF is rejected as non-DCIM
-    raw_cam = _make_jpeg_bytes(
-        dto="2023:05:10 14:00:00",
-        make="vivo",
-        model="vivo Y21 5G",
-    )
-    with tempfile.NamedTemporaryFile(suffix=".jpg", delete=False) as tf:
-        tf.write(raw_cam)
-        path_cam = tf.name
-    try:
-        with patch("cv.ingest.detect_faces", return_value=[(100, 100, 200, 200)]):
-            val = proc.validate_old_photo(path_cam, original_filename="Screenshot_20230510-140000.jpg")
-        assert val["is_valid"] is False
-        assert val["exif_date"] is None
-        assert val["metadata_status"] == "metadata_missing"
-        assert any("EXIF date is missing" in r for r in val["rejection_reasons"])
-    finally:
-        if os.path.exists(path_cam):
-            os.remove(path_cam)
 
 
 def test_live_capture_provenance_separation():
