@@ -156,7 +156,8 @@ def test_historical_rejects_dto_without_camera_make_model_or_with_non_camera_sof
             val = proc.validate_old_photo(path_no_hw)
         assert val["is_valid"] is False
         assert val["exif_date"] is None
-        assert any("missing camera Make/Model" in r for r in val["rejection_reasons"])
+        assert val["metadata_status"] == "metadata_missing"
+        assert any("EXIF date is missing" in r for r in val["rejection_reasons"])
     finally:
         if os.path.exists(path_no_hw):
             os.remove(path_no_hw)
@@ -176,7 +177,8 @@ def test_historical_rejects_dto_without_camera_make_model_or_with_non_camera_sof
             val = proc.validate_old_photo(path_fb_sw)
         assert val["is_valid"] is False
         assert val["exif_date"] is None
-        assert any("non-camera software" in r for r in val["rejection_reasons"])
+        assert val["metadata_status"] == "metadata_missing"
+        assert any("EXIF date is missing (non-camera software" in r for r in val["rejection_reasons"])
     finally:
         if os.path.exists(path_fb_sw):
             os.remove(path_fb_sw)

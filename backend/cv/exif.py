@@ -70,11 +70,11 @@ def validate_exif_datetime_original(file_path, return_value=False):
             clean_make = _clean_exif_str(exif.get(271))
             clean_model = _clean_exif_str(exif.get(272))
             if not clean_make and not clean_model:
-                err = "Invalid EXIF: missing camera Make/Model (screenshot or social media image)"
+                err = "EXIF date is missing"
                 return (None, err) if return_value else err
 
             if clean_make.lower() == "imaginary" or "webcapture" in clean_model.lower():
-                err = "Invalid EXIF: live web capture cannot be used as a historical photo"
+                err = "EXIF date is missing (live web capture)"
                 return (None, err) if return_value else err
 
             clean_software = _clean_exif_str(exif.get(305))
@@ -82,7 +82,7 @@ def validate_exif_datetime_original(file_path, return_value=False):
                 sw_low = clean_software.lower()
                 for tok in _NON_CAMERA_SOFTWARE_TOKENS:
                     if tok in sw_low:
-                        err = f"Invalid EXIF: non-camera software detected ({clean_software})"
+                        err = f"EXIF date is missing (non-camera software: {clean_software})"
                         return (None, err) if return_value else err
 
             return (clean_val, None) if return_value else None
