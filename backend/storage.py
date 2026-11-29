@@ -7,8 +7,10 @@ class StorageEngine:
         os.makedirs(self.base_folder, exist_ok=True)
         self.s3_client = None
         self.bucket = os.getenv("S3_BUCKET_NAME")
-        
-        if os.getenv("STORAGE_BACKEND", "").lower() == "s3" or os.getenv("AWS_ACCESS_KEY_ID"):
+        app_env = os.getenv("APP_ENV", os.getenv("FLASK_ENV", "development")).lower()
+        allow_s3 = app_env == "production" or os.getenv("ALLOW_S3_IN_DEV", "").lower() == "true"
+
+        if allow_s3 and (os.getenv("STORAGE_BACKEND", "").lower() == "s3" or os.getenv("AWS_ACCESS_KEY_ID")):
             try:
                 import boto3
                 self.s3_client = boto3.client(

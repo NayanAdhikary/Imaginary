@@ -13,11 +13,11 @@ try:
 except ImportError:
     _compress_available = False
 
+from config import Config
 from models import db, AdminUser, FaceCacheRevision
 from routes import api
 from routes_capture import capture_bp
 from routes_export import export_bp
-from config import Config
 
 # Optimize SQLite performance with WAL mode, memory caching, and pragmas
 @event.listens_for(Engine, "connect")
@@ -107,7 +107,10 @@ def create_app():
     
     # Initialize extensions
     db.init_app(app)
-    CORS(app)
+    CORS(app, origins=app.config.get('CORS_ORIGINS', '*'))
+
+    if app.config.get('IS_PRODUCTION') and app.config.get('SECRET_KEY') == 'your-secret-key':
+        print("[SECURITY WARNING] Running in production with default SECRET_KEY! Set SECRET_KEY in .env.")
 
     # Gzip / Brotli compress JSON API responses (skips binary types like images/zip)
     if _compress_available:
@@ -156,4 +159,7 @@ with app.app_context():
         print("Master admin seeded: username='master_admin', password='FrinksynAdmin123'")
 
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    host = os.getenv('HOST', '0.0.0.0' if Config.IS_PRODUCTION else '127.0.0.1')
+    port = int(os.getenv('PORT', 5000))
+    print(f"Starting backend in {Config.APP_ENV.upper()} mode on http://{host}:{port}")
+    app.run(debug=Config.DEBUG, host=host, port=port)

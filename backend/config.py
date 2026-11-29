@@ -1,11 +1,32 @@
 import os
 from datetime import timedelta
+from dotenv import load_dotenv
+
+# Load backend/.env (and optional backend/.env.local override) before reading env vars
+_BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+load_dotenv(os.path.join(_BASE_DIR, '.env'))
+load_dotenv(os.path.join(_BASE_DIR, '.env.local'), override=True)
+
+
+def _parse_cors_origins(raw_value: str, is_production: bool):
+    raw = (raw_value or '').strip()
+    if not raw:
+        return '*' if is_production else ['http://localhost:3000', 'http://127.0.0.1:3000']
+    if raw == '*':
+        return '*'
+    return [origin.strip() for origin in raw.split(',') if origin.strip()]
+
 
 class Config:
+    APP_ENV = os.getenv('APP_ENV', os.getenv('FLASK_ENV', 'development')).lower()
+    IS_PRODUCTION = APP_ENV == 'production'
+    DEBUG = os.getenv('FLASK_DEBUG', 'false' if IS_PRODUCTION else 'true').lower() == 'true'
+
     SECRET_KEY = os.getenv('SECRET_KEY', 'your-secret-key')
     SQLALCHEMY_DATABASE_URI = os.getenv('DATABASE_URL', 'sqlite:///photo_verification.db')
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     UPLOAD_FOLDER = os.getenv('UPLOAD_FOLDER', 'uploads')
+    CORS_ORIGINS = _parse_cors_origins(os.getenv('CORS_ORIGINS', ''), IS_PRODUCTION)
     MAX_CONTENT_LENGTH = 128 * 1024 * 1024  # 128MB max payload size
     
     # Image validation settings
