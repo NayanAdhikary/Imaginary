@@ -28,7 +28,8 @@ def _make_dummy_jpeg(min_size_bytes=132000, dt_str="2023:05:15 12:00:00"):
         },
         "Exif": {
             piexif.ExifIFD.DateTimeOriginal: dt_str.encode("utf-8"),
-            piexif.ExifIFD.DateTimeDigitized: dt_str.encode("utf-8")
+            piexif.ExifIFD.DateTimeDigitized: dt_str.encode("utf-8"),
+            piexif.ExifIFD.ISOSpeedRatings: 100,
         },
         "GPS": {},
         "1st": {}

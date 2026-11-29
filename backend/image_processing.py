@@ -107,6 +107,8 @@ class ImageProcessor:
 
         # 3. EXIF DateTimeOriginal Check (TELUS TrueFace validate_folders-final.py standard)
         raw_dto_val, exif_issue = exif.validate_exif_datetime_original(image_path, return_value=True)
+        if not exif_issue and original_filename and exif.is_non_dcim_filename(original_filename):
+            exif_issue = "EXIF date is missing (screenshot or downloaded image not from DCIM/Camera)"
         meta_audit = exif.inspect_metadata_authenticity(raw)
 
         if not exif_issue and raw_dto_val:

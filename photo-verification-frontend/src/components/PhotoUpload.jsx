@@ -1781,8 +1781,8 @@ const PhotoUpload = ({ embeddedUserName = null }) => {
                   <line x1="12" y1="3" x2="12" y2="15" />
                 </svg>
               </div>
-              <span className="upload-primary-text">Select historical photos from your gallery</span>
-              <span className="upload-subtext">Original camera photos & scans • Min 3 photos required • Unique dates required</span>
+              <span className="upload-primary-text">Select historical photos from your DCIM / Camera folder</span>
+              <span className="upload-subtext">Original camera photos from DCIM/Camera only (no screenshots or downloads) • Min 3 photos required • Unique dates required</span>
               <input
                 type="file"
                 multiple
