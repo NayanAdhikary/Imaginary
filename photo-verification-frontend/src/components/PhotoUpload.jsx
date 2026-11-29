@@ -893,14 +893,12 @@ const PhotoUpload = ({ embeddedUserName = null }) => {
     const counts = {};
     oldPhotos.forEach(p => {
       const val = p.validation_results || {};
-      const hasMissingHardware = ('camera_make' in val || 'camera_model' in val) && !val.camera_make && !val.camera_model;
-      const hasMissingDate = hasMissingHardware || val.rejection_reasons?.some(r =>
+      const hasMissingDate = val.rejection_reasons?.some(r =>
         typeof r === 'string' && (
           r.toLowerCase().includes('missing actual date') ||
           r.toLowerCase().includes('missing exif') ||
           r.toLowerCase().includes('no digital exif') ||
-          r.toLowerCase().includes('exif date is missing') ||
-          r.toLowerCase().includes('missing camera make/model')
+          r.toLowerCase().includes('exif date is missing')
         )
       ) || val.metadata_status === 'missing' || val.metadata_status === 'metadata_missing';
       if (hasMissingDate) return;
@@ -1821,16 +1819,13 @@ const PhotoUpload = ({ embeddedUserName = null }) => {
                 {oldPhotos.map((photo, index) => {
                   const val = photo.validation_results || {};
                   const photoUrl = apiService.getPhotoUrl(photo.preview_url || photo.url || photo.id, retakeTimestamps[photo.id] || photo.uploaded_at);
-                  const hasMissingHardware = ('camera_make' in val || 'camera_model' in val) && !val.camera_make && !val.camera_model;
                   const hasMissingExifReason = Boolean(
-                    hasMissingHardware ||
                     val.rejection_reasons?.some(r =>
                       typeof r === 'string' && (
                         r.toLowerCase().includes('missing actual date') ||
                         r.toLowerCase().includes('missing exif') ||
                         r.toLowerCase().includes('no digital exif') ||
-                        r.toLowerCase().includes('exif date is missing') ||
-                        r.toLowerCase().includes('missing camera make/model')
+                        r.toLowerCase().includes('exif date is missing')
                       )
                     ) || val.metadata_status === 'missing' || val.metadata_status === 'metadata_missing'
                   );

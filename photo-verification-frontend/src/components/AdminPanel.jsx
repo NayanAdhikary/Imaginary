@@ -1185,8 +1185,7 @@ const AdminPanel = () => {
                       <h5 style={{ margin: 0 }}>{photo.custom_filename || `Old Photo ${index + 1}`}</h5>
                       <span style={{ fontSize: '0.75rem', color: '#64748b' }}>
                         Capture Date: {
-                          photo.validation_results?.rejection_reasons?.some(r => typeof r === 'string' && (r.toLowerCase().includes('missing actual date') || r.toLowerCase().includes('missing exif') || r.toLowerCase().includes('no digital exif') || r.toLowerCase().includes('exif date is missing') || r.toLowerCase().includes('missing camera make/model')))
-                            || (('camera_make' in (photo.validation_results || {}) || 'camera_model' in (photo.validation_results || {})) && !photo.validation_results?.camera_make && !photo.validation_results?.camera_model)
+                          photo.validation_results?.rejection_reasons?.some(r => typeof r === 'string' && (r.toLowerCase().includes('missing actual date') || r.toLowerCase().includes('missing exif') || r.toLowerCase().includes('no digital exif') || r.toLowerCase().includes('exif date is missing')))
                             || !photo.validation_results?.exif_date
                             || photo.validation_results?.metadata_status === 'metadata_missing'
                             || photo.validation_results?.metadata_status === 'missing'
